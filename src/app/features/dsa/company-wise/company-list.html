@@ -1,0 +1,129 @@
+<div class="row g-2 align-items-center mb-3">
+  <div class="col-12 col-md-5">
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search companies…"
+        aria-label="Search companies"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <select
+      class="form-select"
+      aria-label="Sort companies"
+      [ngModel]="sort()"
+      (ngModelChange)="sort.set($event)"
+    >
+      <option value="questions">Most questions</option>
+      <option value="name">Name (A–Z)</option>
+      <option value="progress">My progress</option>
+    </select>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="form-check form-switch mb-0">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        id="starredOnly"
+        [ngModel]="starredOnly()"
+        (ngModelChange)="starredOnly.set($event)"
+      />
+      <label class="form-check-label" for="starredOnly">Target companies only</label>
+    </div>
+  </div>
+</div>
+
+@if (dataService.loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-body-secondary mt-2 mb-0">Loading company questions…</p>
+  </div>
+} @else if (dataService.error(); as error) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>{{ error }}</span>
+    <button class="btn btn-sm btn-outline-danger" (click)="dataService.load()">Retry</button>
+  </div>
+} @else {
+  <p class="text-body-secondary small mb-3">
+    Showing {{ visible().length }} {{ visible().length === 1 ? 'company' : 'companies' }}. Star a
+    company to pin it as a target.
+  </p>
+
+  @if (targets().length) {
+    <h2 class="h6 text-uppercase text-body-secondary mb-2">
+      <i class="bi bi-star-fill text-warning me-1"></i>Target companies
+    </h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3 mb-4">
+      @for (card of targets(); track card.company.slug) {
+        <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: card }" />
+      }
+    </div>
+    @if (others().length) {
+      <h2 class="h6 text-uppercase text-body-secondary mb-2">All companies</h2>
+    }
+  }
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3">
+    @for (card of others(); track card.company.slug) {
+      <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: card }" />
+    } @empty {
+      @if (!targets().length) {
+        <div class="col-12 text-center text-body-secondary py-5">No companies match.</div>
+      }
+    }
+  </div>
+}
+
+<ng-template #cardTpl let-card>
+  <div class="col">
+    <div class="card h-100 company-card" [class.border-warning]="card.starred">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <h3 class="h6 card-title mb-1 text-truncate" [title]="card.company.name">
+            <a
+              class="stretched-link text-reset text-decoration-none"
+              [routerLink]="[card.company.slug]"
+            >
+              {{ card.company.name }}
+            </a>
+          </h3>
+          <button
+            type="button"
+            class="btn btn-sm btn-link p-0 star-btn position-relative z-2"
+            [attr.aria-label]="(card.starred ? 'Unstar ' : 'Star ') + card.company.name"
+            [attr.aria-pressed]="card.starred"
+            (click)="toggleStar(card.company.slug)"
+          >
+            <i
+              class="bi"
+              [class.bi-star-fill]="card.starred"
+              [class.text-warning]="card.starred"
+              [class.bi-star]="!card.starred"
+              [class.text-body-secondary]="!card.starred"
+            ></i>
+          </button>
+        </div>
+        <p class="small text-body-secondary mb-2">
+          {{ card.total }} questions · {{ card.solved }} solved
+        </p>
+        <div
+          class="progress"
+          role="progressbar"
+          style="height: 6px"
+          [attr.aria-valuenow]="card.percent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-label]="card.company.name + ' progress'"
+        >
+          <div class="progress-bar bg-success" [style.width.%]="card.percent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

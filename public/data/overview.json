@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-14T05:42:18.216Z",
+  "dsa": {
+    "questions": 1923,
+    "companies": 469,
+    "topics": 71
+  },
+  "systemDesign": {
+    "questions": 149,
+    "conversations": 64,
+    "companies": 10
+  },
+  "database": {
+    "questions": 280,
+    "companySql": 25
+  },
+  "lld": {
+    "problems": 403,
+    "designProblems": 99,
+    "top2026": 36,
+    "questions": 55
+  },
+  "frontend": {
+    "tracks": 7,
+    "areas": 14,
+    "questions": 297,
+    "prompts": 2910
+  }
+}

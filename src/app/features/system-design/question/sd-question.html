@@ -1,0 +1,255 @@
+@let sib = siblings();
+
+<nav class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <a [routerLink]="['/system-design/companies', company()]" class="btn btn-sm btn-link px-0">
+    <i class="bi bi-arrow-left me-1"></i>{{ sib.companyName }}
+  </a>
+  @if (sib.total) {
+    <div class="btn-group btn-group-sm" role="group" aria-label="Question navigation">
+      <a
+        class="btn btn-outline-secondary"
+        [class.disabled]="!sib.prev"
+        [attr.aria-disabled]="!sib.prev"
+        [routerLink]="sib.prev ? ['/system-design/companies', company(), sib.prev.id] : null"
+        [title]="sib.prev?.title ?? ''"
+      >
+        <i class="bi bi-chevron-left"></i> Prev
+      </a>
+      <span class="btn btn-outline-secondary disabled">{{ sib.position }} / {{ sib.total }}</span>
+      <a
+        class="btn btn-outline-secondary"
+        [class.disabled]="!sib.next"
+        [attr.aria-disabled]="!sib.next"
+        [routerLink]="sib.next ? ['/system-design/companies', company(), sib.next.id] : null"
+        [title]="sib.next?.title ?? ''"
+      >
+        Next <i class="bi bi-chevron-right"></i>
+      </a>
+    </div>
+  }
+</nav>
+
+@if (question.isLoading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-body-secondary mt-2 mb-0">Loading interview…</p>
+  </div>
+} @else if (question.error()) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>Couldn't load this question.</span>
+    <button class="btn btn-sm btn-outline-danger" (click)="question.reload()">Retry</button>
+  </div>
+} @else if (detail(); as q) {
+  @let practiced = progress.isPracticed(q.id);
+  @let revisit = progress.isRevisit(q.id);
+
+  <!-- Header -->
+  <header class="mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <h2 class="h4 mb-0">{{ q.title }}</h2>
+      @if (q.level) {
+        <span class="badge sd-level" [class]="'sd-level-' + q.level">{{ q.level }}</span>
+      }
+    </div>
+    @if (q.summary) {
+      <p class="lead fs-6 mb-2">{{ q.summary }}</p>
+    }
+    @if (q.topics?.length) {
+      <div class="mb-3">
+        @for (t of q.topics; track t) {
+          <span class="badge rounded-pill text-bg-light border me-1">{{ t }}</span>
+        }
+      </div>
+    }
+
+    <details class="sd-brief card card-body py-2 mb-3">
+      <summary class="small fw-semibold">Question brief</summary>
+      <dl class="small mb-0 mt-2">
+        @if (q.description) {
+          <dt>What it is</dt>
+          <dd>{{ q.description }}</dd>
+        }
+        @if (q.keyComponents) {
+          <dt>Key components</dt>
+          <dd>{{ q.keyComponents }}</dd>
+        }
+        @if (q.challenges) {
+          <dt>Challenges</dt>
+          <dd>{{ q.challenges }}</dd>
+        }
+        @if (q.focus) {
+          <dt>Focus</dt>
+          <dd>{{ q.focus }}</dd>
+        }
+      </dl>
+    </details>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-success]="practiced"
+        [class.btn-outline-success]="!practiced"
+        [attr.aria-pressed]="practiced"
+        (click)="progress.togglePracticed(q.id)"
+      >
+        <i
+          class="bi me-1"
+          [class.bi-check-circle-fill]="practiced"
+          [class.bi-circle]="!practiced"
+        ></i>
+        {{ practiced ? 'Practiced' : 'Mark as practiced' }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-primary]="revisit"
+        [class.btn-outline-primary]="!revisit"
+        [attr.aria-pressed]="revisit"
+        (click)="progress.toggleRevisit(q.id)"
+      >
+        <i class="bi me-1" [class.bi-bookmark-fill]="revisit" [class.bi-bookmark]="!revisit"></i>
+        {{ revisit ? 'Flagged to revisit' : 'Revisit later' }}
+      </button>
+    </div>
+  </header>
+
+  @if (q.conversation) {
+    <div class="row g-4">
+      <!-- Conversation -->
+      <div class="col-lg-9 order-2 order-lg-1">
+        @for (section of sections(); track section.anchor; let i = $index) {
+          <section class="sd-section mb-4" [id]="section.anchor">
+            <h3 class="h5 sd-section-title">
+              <span class="sd-step">{{ i + 1 }}</span>{{ section.title }}
+            </h3>
+            @for (turn of section.turns; track turn.key) {
+              @switch (turn.speaker) {
+                @case ('coach') {
+                  <aside class="sd-coach">
+                    <i class="bi bi-lightbulb-fill sd-coach-icon" aria-hidden="true"></i>
+                    <div>
+                      <div class="sd-speaker">Coach</div>
+                      <div class="sd-prose" [innerHTML]="turn.html"></div>
+                    </div>
+                  </aside>
+                }
+                @default {
+                  <div class="sd-turn" [class]="'sd-turn-' + turn.speaker">
+                    <div class="sd-avatar" aria-hidden="true">
+                      <i
+                        class="bi"
+                        [class.bi-person-badge]="turn.speaker === 'interviewer'"
+                        [class.bi-person-fill]="turn.speaker === 'you'"
+                      ></i>
+                    </div>
+                    <div class="sd-bubble">
+                      <div class="sd-speaker">
+                        {{ turn.speaker === 'you' ? 'You' : 'Interviewer' }}
+                      </div>
+                      @if (isHidden(turn)) {
+                        <button type="button" class="sd-reveal" (click)="reveal(turn.key)">
+                          <i class="bi bi-eye me-1"></i>Answer out loud first, then click to reveal
+                        </button>
+                      } @else {
+                        <div class="sd-prose" [innerHTML]="turn.html"></div>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            }
+          </section>
+        }
+
+        @if (cheatSheet(); as sheet) {
+          <section class="card border-success mb-4" id="sd-cheat-sheet">
+            <div class="card-header bg-success-subtle fw-semibold">
+              <i class="bi bi-card-checklist me-2"></i>Cheat sheet
+            </div>
+            <div class="card-body sd-prose" [innerHTML]="sheet"></div>
+          </section>
+        }
+      </div>
+
+      <!-- Sidebar: practice mode + outline -->
+      <aside class="col-lg-3 order-1 order-lg-2">
+        <div class="sd-sidebar">
+          <div class="card mb-3">
+            <div class="card-body">
+              <div class="form-check form-switch mb-1">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="practiceMode"
+                  [checked]="practiceMode()"
+                  (change)="practiceMode.set(!practiceMode())"
+                />
+                <label class="form-check-label fw-semibold" for="practiceMode">Practice mode</label>
+              </div>
+              <p class="small text-body-secondary mb-2">
+                Hides your answers so you can respond to the interviewer yourself first.
+              </p>
+              @if (practiceMode()) {
+                <div class="small mb-2">
+                  {{ revealedCount() }} / {{ answerKeys().length }} answers revealed
+                </div>
+                <div class="d-flex gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="revealAll()"
+                  >
+                    Reveal all
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="hideAll()"
+                  >
+                    Hide all
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <nav class="card d-none d-lg-block" aria-label="Interview sections">
+            <div class="card-header small fw-semibold">Interview flow</div>
+            <div class="list-group list-group-flush small">
+              @for (section of sections(); track section.anchor; let i = $index) {
+                <button
+                  type="button"
+                  class="list-group-item list-group-item-action py-1"
+                  (click)="scrollTo(section.anchor)"
+                >
+                  <span class="text-body-secondary me-1">{{ i + 1 }}.</span>{{ section.title }}
+                </button>
+              }
+              @if (cheatSheet()) {
+                <button
+                  type="button"
+                  class="list-group-item list-group-item-action py-1"
+                  (click)="scrollTo('sd-cheat-sheet')"
+                >
+                  <i class="bi bi-card-checklist me-1"></i>Cheat sheet
+                </button>
+              }
+            </div>
+          </nav>
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <div class="alert alert-info">
+      <i class="bi bi-hourglass-split me-2"></i>The mock-interview conversation for this question
+      isn't written yet. Here's the original write-up in the meantime.
+    </div>
+    @if (originalHtml(); as html) {
+      <article class="card card-body sd-prose" [innerHTML]="html"></article>
+    } @else {
+      <p class="text-body-secondary">No write-up available.</p>
+    }
+  }
+}

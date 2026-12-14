@@ -1,0 +1,339 @@
+<a routerLink="/dsa/companies" class="btn btn-sm btn-link px-0 mb-2">
+  <i class="bi bi-arrow-left me-1"></i>All companies
+</a>
+
+@if (dataService.loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="text-body-secondary mt-2 mb-0">Loading company questions…</p>
+  </div>
+} @else if (dataService.error(); as error) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>{{ error }}</span>
+    <button class="btn btn-sm btn-outline-danger" (click)="dataService.load()">Retry</button>
+  </div>
+} @else if (!company()) {
+  <div class="alert alert-warning">
+    No company called “{{ slug() }}”. <a routerLink="/dsa/companies">Back to the list</a>.
+  </div>
+} @else {
+  @let c = company()!;
+  @let s = stats();
+
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0">{{ c.name }}</h2>
+    <button
+      type="button"
+      class="btn btn-sm"
+      [class.btn-warning]="progress.isStarred(c.slug)"
+      [class.btn-outline-secondary]="!progress.isStarred(c.slug)"
+      [attr.aria-pressed]="progress.isStarred(c.slug)"
+      (click)="progress.toggleStar(c.slug)"
+    >
+      <i
+        class="bi me-1"
+        [class.bi-star-fill]="progress.isStarred(c.slug)"
+        [class.bi-star]="!progress.isStarred(c.slug)"
+      ></i>
+      {{ progress.isStarred(c.slug) ? 'Target company' : 'Mark as target' }}
+    </button>
+  </div>
+
+  <!-- Time period -->
+  <ul class="nav nav-pills mb-3 gap-1" role="tablist" aria-label="Time period">
+    @for (p of periods(); track p.key) {
+      <li class="nav-item" role="presentation">
+        <button
+          type="button"
+          role="tab"
+          class="nav-link py-1"
+          [class.active]="period() === p.key"
+          [attr.aria-selected]="period() === p.key"
+          [disabled]="!p.count"
+          (click)="selectPeriod(p.key)"
+        >
+          {{ p.label }} <span class="badge rounded-pill text-bg-light ms-1">{{ p.count }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <!-- Progress summary -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between small text-body-secondary mb-1">
+            <span>Solved</span><span>{{ s.percent }}%</span>
+          </div>
+          <div class="fs-4 fw-semibold mb-2">{{ s.solved }} / {{ s.total }}</div>
+          <div
+            class="progress"
+            role="progressbar"
+            style="height: 8px"
+            aria-label="Solved"
+            [attr.aria-valuenow]="s.percent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="progress-bar bg-success" [style.width.%]="s.percent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    @for (d of difficulties; track d) {
+      @let ds = s.byDifficulty[d];
+      <div class="col-4 col-lg">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="small mb-1" [class]="'diff-text-' + d">{{ d }}</div>
+            <div class="fs-5 fw-semibold">
+              {{ ds.solved }}<span class="text-body-secondary fs-6"> / {{ ds.total }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Filters -->
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-md-4">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search questions…"
+        aria-label="Search questions"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </div>
+    <div class="col-6 col-md-2">
+      <select
+        class="form-select"
+        aria-label="Difficulty"
+        [ngModel]="difficulty()"
+        (ngModelChange)="difficulty.set($event)"
+      >
+        <option value="">All difficulties</option>
+        @for (d of difficulties; track d) {
+          <option [value]="d">{{ d }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <select
+        class="form-select"
+        aria-label="Topic"
+        [ngModel]="topic()"
+        (ngModelChange)="topic.set($event)"
+      >
+        <option value="">All topics</option>
+        @for (t of topicOptions(); track t.name) {
+          <option [value]="t.name">{{ t.name }} ({{ t.count }})</option>
+        }
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select
+        class="form-select"
+        aria-label="Status"
+        [ngModel]="status()"
+        (ngModelChange)="status.set($event)"
+      >
+        <option value="all">All statuses</option>
+        <option value="unsolved">Unsolved</option>
+        <option value="solved">Solved</option>
+        <option value="revisit">Revisit</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-1 d-grid">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="!hasFilters()"
+        (click)="clearFilters()"
+        title="Clear filters"
+        aria-label="Clear filters"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Questions -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col" class="text-center" style="width: 3rem">
+              <span class="visually-hidden">Solved</span><i class="bi bi-check2-square"></i>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('title')">
+              <button type="button" class="sort-btn" (click)="sortBy('title')">
+                Question
+                <i
+                  class="bi"
+                  [class]="
+                    'sort-icon bi-' +
+                    (sortKey() === 'title'
+                      ? sortDesc()
+                        ? 'sort-alpha-up-alt'
+                        : 'sort-alpha-down'
+                      : 'arrow-down-up')
+                  "
+                ></i>
+              </button>
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('difficulty')">
+              <button type="button" class="sort-btn" (click)="sortBy('difficulty')">
+                Difficulty
+                <i
+                  class="bi"
+                  [class]="
+                    'sort-icon bi-' +
+                    (sortKey() === 'difficulty'
+                      ? sortDesc()
+                        ? 'sort-down'
+                        : 'sort-up'
+                      : 'arrow-down-up')
+                  "
+                ></i>
+              </button>
+            </th>
+            <th scope="col" class="d-none d-lg-table-cell">Topics</th>
+            <th scope="col" [attr.aria-sort]="ariaSort('frequency')">
+              <button type="button" class="sort-btn" (click)="sortBy('frequency')">
+                Frequency
+                <i
+                  class="bi"
+                  [class]="
+                    'sort-icon bi-' +
+                    (sortKey() === 'frequency'
+                      ? sortDesc()
+                        ? 'sort-down'
+                        : 'sort-up'
+                      : 'arrow-down-up')
+                  "
+                ></i>
+              </button>
+            </th>
+            <th
+              scope="col"
+              class="d-none d-md-table-cell"
+              [attr.aria-sort]="ariaSort('acceptance')"
+            >
+              <button type="button" class="sort-btn" (click)="sortBy('acceptance')">
+                Acceptance
+                <i
+                  class="bi"
+                  [class]="
+                    'sort-icon bi-' +
+                    (sortKey() === 'acceptance'
+                      ? sortDesc()
+                        ? 'sort-down'
+                        : 'sort-up'
+                      : 'arrow-down-up')
+                  "
+                ></i>
+              </button>
+            </th>
+            <th scope="col" class="text-center" style="width: 3rem">
+              <span class="visually-hidden">Revisit</span><i class="bi bi-bookmark"></i>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.question.slug) {
+            @let q = row.question;
+            @let solved = progress.isSolved(q.slug);
+            @let revisit = progress.isRevisit(q.slug);
+            <tr [class.row-solved]="solved">
+              <td class="text-center">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="solved"
+                  [attr.aria-label]="'Mark ' + q.title + ' as solved'"
+                  (change)="progress.toggleSolved(q.slug)"
+                />
+              </td>
+              <td>
+                <a [href]="q.url" target="_blank" rel="noopener noreferrer" class="question-link">
+                  {{ q.title }}<i class="bi bi-box-arrow-up-right ms-1 small"></i>
+                </a>
+              </td>
+              <td>
+                <span class="badge diff-badge" [class]="'diff-' + q.difficulty">{{
+                  q.difficulty
+                }}</span>
+              </td>
+              <td class="d-none d-lg-table-cell">
+                @for (t of q.topics.slice(0, 3); track t) {
+                  <span class="badge rounded-pill text-bg-light border me-1">{{ t }}</span>
+                }
+                @if (q.topics.length > 3) {
+                  <span
+                    class="badge rounded-pill text-bg-light border"
+                    [title]="q.topics.slice(3).join(', ')"
+                  >
+                    +{{ q.topics.length - 3 }}
+                  </span>
+                }
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div
+                    class="progress flex-grow-1 freq-bar"
+                    role="progressbar"
+                    [attr.aria-label]="'Frequency ' + row.frequency"
+                    [attr.aria-valuenow]="row.frequency"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <div class="progress-bar" [style.width.%]="row.frequency"></div>
+                  </div>
+                  <span class="small text-body-secondary freq-value">{{
+                    row.frequency | number: '1.1-1'
+                  }}</span>
+                </div>
+              </td>
+              <td class="d-none d-md-table-cell small">
+                {{ q.acceptance === null ? '—' : (q.acceptance | percent: '1.0-1') }}
+              </td>
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-link p-0"
+                  [attr.aria-pressed]="revisit"
+                  [attr.aria-label]="(revisit ? 'Remove ' : 'Flag ') + q.title + ' for revisit'"
+                  [title]="revisit ? 'Flagged to revisit' : 'Flag to revisit'"
+                  (click)="progress.toggleRevisit(q.slug)"
+                >
+                  <i
+                    class="bi"
+                    [class.bi-bookmark-fill]="revisit"
+                    [class.text-primary]="revisit"
+                    [class.bi-bookmark]="!revisit"
+                    [class.text-body-secondary]="!revisit"
+                  ></i>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center text-body-secondary py-4">
+                No questions match these filters.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="small text-body-secondary mt-2">
+    Showing {{ rows().length }} of {{ s.total }}. Progress is shared across companies: solving a
+    question here marks it solved everywhere.
+  </p>
+}

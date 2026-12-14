@@ -1,0 +1,133 @@
+@if (doc.error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-3">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>Could not load this page.</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="doc.reload()">
+      Retry
+    </button>
+  </div>
+} @else if (doc.value(); as d) {
+  <header class="mb-3">
+    <h2 class="h4 mb-2">{{ d.title }}</h2>
+    @if (d.introHtml) {
+      <div class="st-prose text-secondary" [innerHTML]="d.introHtml | safeHtml"></div>
+    }
+  </header>
+
+  @if (questionIds().length) {
+    <div class="card st-toolbar mb-4">
+      <div class="card-body py-2 d-flex flex-wrap align-items-center gap-3">
+        <div class="flex-grow-1 st-toolbar-progress">
+          <div class="small mb-1">
+            <strong>{{ practicedHere() }}</strong> of {{ questionIds().length }} questions practiced
+          </div>
+          <div
+            class="progress"
+            role="progressbar"
+            [attr.aria-valuenow]="practicedHere()"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="questionIds().length"
+          >
+            <div
+              class="progress-bar bg-success"
+              [style.width.%]="(100 * practicedHere()) / questionIds().length"
+            ></div>
+          </div>
+        </div>
+        <div class="form-check form-switch mb-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="st-hide-practiced"
+            [checked]="hidePracticed()"
+            (change)="hidePracticed.set(!hidePracticed())"
+          />
+          <label class="form-check-label small" for="st-hide-practiced">Hide practiced</label>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="toggleAll()">
+          <i class="bi me-1" [class]="allRevealed() ? 'bi-eye-slash' : 'bi-eye'"></i>
+          {{ allRevealed() ? 'Hide all answers' : 'Show all answers' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  @for (section of d.sections; track section.id) {
+    <section class="st-section" [id]="'st-sec-' + section.id">
+      @if (section.level === 1) {
+        <h3 class="st-part-title">{{ section.title }}</h3>
+      } @else {
+        <h3 class="h5 st-section-title">{{ section.title }}</h3>
+      }
+
+      @for (block of section.blocks; track $index) {
+        @if (isQuestion(block)) {
+          @let done = progress.isPracticed(block.id);
+          @if (!(done && hidePracticed())) {
+            <div class="card st-q" [class.st-q-done]="done">
+              <div class="card-body">
+                <div class="d-flex gap-3 align-items-start">
+                  <span class="badge st-q-label">{{ block.label }}</span>
+                  <div class="flex-grow-1 st-min-w-0">
+                    <div class="st-q-text" [innerHTML]="block.html | safeHtml"></div>
+                    @if (block.stars) {
+                      <span class="st-stars" [attr.aria-label]="block.stars + ' star difficulty'">
+                        {{ stars(block.stars) }}
+                      </span>
+                    }
+                  </div>
+                  <div class="form-check mb-0 flex-shrink-0">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      [id]="'st-p-' + block.id"
+                      [checked]="done"
+                      (change)="progress.toggle(block.id)"
+                    />
+                    <label class="form-check-label small" [for]="'st-p-' + block.id"
+                      >Practiced</label
+                    >
+                  </div>
+                </div>
+
+                @if (block.promptHtml) {
+                  <div class="st-prose st-q-prompt" [innerHTML]="block.promptHtml | safeHtml"></div>
+                }
+
+                @if (block.answerHtml) {
+                  @let open = revealed().has(block.id);
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-link px-0 mt-2"
+                    [attr.aria-expanded]="open"
+                    (click)="toggleAnswer(block.id)"
+                  >
+                    <i class="bi me-1" [class]="open ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                    {{ open ? 'Hide' : 'Show' }} {{ (block.answerLabel ?? 'answer').toLowerCase() }}
+                  </button>
+                  @if (open) {
+                    <div class="st-answer st-prose">
+                      <div class="st-answer-label">{{ block.answerLabel ?? 'Answer' }}</div>
+                      <div [innerHTML]="block.answerHtml | safeHtml"></div>
+                    </div>
+                  }
+                } @else {
+                  <div class="small text-secondary mt-2">
+                    <i class="bi bi-mic me-1"></i>No model answer: answer it out loud from your own
+                    experience.
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="st-prose" [innerHTML]="block.html | safeHtml"></div>
+        }
+      }
+    </section>
+  }
+} @else {
+  <div class="text-secondary py-5 text-center">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    Loading…
+  </div>
+}

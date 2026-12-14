@@ -1,0 +1,18 @@
+.lld-badge-top {
+  background: var(--bs-warning-bg-subtle);
+  color: var(--bs-warning-text-emphasis);
+}
+
+.lld-tutorial {
+  max-width: 62rem;
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-top: 1.5rem;
+  }
+
+  > h2:first-child {
+    margin-top: 0;
+  }
+}

@@ -1,0 +1,163 @@
+<a routerLink="/system-design/companies" class="btn btn-sm btn-link px-0 mb-2">
+  <i class="bi bi-arrow-left me-1"></i>All companies
+</a>
+
+@if (data.loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+} @else if (data.error(); as error) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>{{ error }}</span>
+    <button class="btn btn-sm btn-outline-danger" (click)="data.loadIndex()">Retry</button>
+  </div>
+} @else if (!entry()) {
+  <div class="alert alert-warning">
+    No company called “{{ company() }}”.
+    <a routerLink="/system-design/companies">Back to the list</a>.
+  </div>
+} @else {
+  @let s = stats();
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+    <h2 class="h4 mb-0">{{ entry()!.name }}</h2>
+    <div class="sd-progress-summary">
+      <div class="d-flex justify-content-between small text-body-secondary mb-1">
+        <span>{{ s.practiced }} / {{ s.total }} practiced</span><span>{{ s.percent }}%</span>
+      </div>
+      <div
+        class="progress"
+        role="progressbar"
+        style="height: 6px"
+        aria-label="Practiced"
+        [attr.aria-valuenow]="s.percent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div class="progress-bar bg-success" [style.width.%]="s.percent"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-md-6">
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search questions or topics…"
+        aria-label="Search questions"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </div>
+    <div class="col-5 col-md-2">
+      <select
+        class="form-select"
+        aria-label="Level"
+        [ngModel]="level()"
+        (ngModelChange)="level.set($event)"
+      >
+        <option value="">All levels</option>
+        @for (l of levels; track l) {
+          <option [value]="l">{{ l }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-5 col-md-3">
+      <select
+        class="form-select"
+        aria-label="Status"
+        [ngModel]="status()"
+        (ngModelChange)="status.set($event)"
+      >
+        <option value="all">All statuses</option>
+        <option value="todo">Not practiced</option>
+        <option value="practiced">Practiced</option>
+        <option value="revisit">Revisit</option>
+      </select>
+    </div>
+    <div class="col-2 col-md-1 d-grid">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [disabled]="!hasFilters()"
+        (click)="clearFilters()"
+        title="Clear filters"
+        aria-label="Clear filters"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  @for (group of groups(); track group.name) {
+    @if (group.name) {
+      <h3 class="h6 text-uppercase text-body-secondary mt-4 mb-2">{{ group.name }}</h3>
+    }
+    <div class="list-group mb-3">
+      @for (q of group.questions; track q.id) {
+        @let practiced = progress.isPracticed(q.id);
+        @let revisit = progress.isRevisit(q.id);
+        <div class="list-group-item sd-question" [class.sd-practiced]="practiced">
+          <div class="d-flex gap-3 align-items-start">
+            <input
+              type="checkbox"
+              class="form-check-input mt-1 flex-shrink-0"
+              [checked]="practiced"
+              [attr.aria-label]="'Mark ' + q.title + ' as practiced'"
+              (change)="progress.togglePracticed(q.id)"
+            />
+            <div class="flex-grow-1 min-w-0">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="text-body-secondary small">#{{ q.number }}</span>
+                <a class="fw-semibold text-decoration-none" [routerLink]="[q.id]">{{ q.title }}</a>
+                @if (q.level) {
+                  <span class="badge sd-level" [class]="'sd-level-' + q.level">{{ q.level }}</span>
+                }
+                @if (!q.hasConversation) {
+                  <span
+                    class="badge text-bg-light border"
+                    title="The mock-interview conversation isn't written yet; the original write-up is shown instead"
+                  >
+                    write-up only
+                  </span>
+                }
+              </div>
+              <p class="small text-body-secondary mb-1 mt-1">
+                {{ q.summary || q.description || q.focus }}
+              </p>
+              @if (q.topics?.length) {
+                <div>
+                  @for (t of q.topics; track t) {
+                    <span class="badge rounded-pill text-bg-light border me-1">{{ t }}</span>
+                  }
+                </div>
+              }
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm btn-link p-0 flex-shrink-0"
+              [attr.aria-pressed]="revisit"
+              [attr.aria-label]="(revisit ? 'Remove ' : 'Flag ') + q.title + ' for revisit'"
+              [title]="revisit ? 'Flagged to revisit' : 'Flag to revisit'"
+              (click)="progress.toggleRevisit(q.id)"
+            >
+              <i
+                class="bi"
+                [class.bi-bookmark-fill]="revisit"
+                [class.text-primary]="revisit"
+                [class.bi-bookmark]="!revisit"
+                [class.text-body-secondary]="!revisit"
+              ></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @empty {
+    <p class="text-center text-body-secondary py-4">No questions match these filters.</p>
+  }
+
+  @if (hasFilters()) {
+    <p class="small text-body-secondary">Showing {{ visibleCount() }} of {{ s.total }}.</p>
+  }
+}

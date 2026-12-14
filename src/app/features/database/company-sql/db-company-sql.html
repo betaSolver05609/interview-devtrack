@@ -1,0 +1,281 @@
+<section class="card db-playground mb-4" aria-label="SQL playground">
+  <div class="card-body d-flex flex-wrap align-items-start gap-3">
+    <i class="bi bi-terminal fs-3 text-primary"></i>
+    <div class="flex-grow-1">
+      <h2 class="h6 mb-1">Solve these in the playground</h2>
+      <p class="small mb-2">
+        <a [href]="playgroundUrl" target="_blank" rel="noopener">{{ playgroundUrl }}</a>
+        runs SQLite in your browser. Each question's <strong>Open in playground</strong> button
+        opens it with that question's tables already in the editor: run it once to create them, then
+        write your query below. If the editor opens empty, use <strong>Copy setup SQL</strong> and
+        paste it.
+      </p>
+      <p class="small text-secondary mb-0">
+        The original questions were written for SQL Server; they've been clarified and moved to
+        SQLite. Every solution here was run with SQLite, and the expected output is its real result.
+      </p>
+    </div>
+    <a class="btn btn-sm btn-primary" [href]="playgroundUrl" target="_blank" rel="noopener">
+      <i class="bi bi-box-arrow-up-right me-1"></i>Open playground
+    </a>
+  </div>
+</section>
+
+@if (source.error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-3">
+    <span
+      ><i class="bi bi-exclamation-triangle me-2"></i>Could not load the company questions.</span
+    >
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="source.reload()">
+      Retry
+    </button>
+  </div>
+} @else if (source.value()) {
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <input
+            class="form-control form-control-sm"
+            type="search"
+            placeholder="Search title or topic"
+            aria-label="Search questions"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+        </div>
+        <div class="col-6 col-md-3">
+          <select
+            class="form-select form-select-sm"
+            aria-label="Company"
+            [value]="company()"
+            (change)="company.set($any($event.target).value)"
+          >
+            <option value="">All companies</option>
+            @for (c of companies(); track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <select
+            class="form-select form-select-sm"
+            aria-label="Level"
+            [value]="level()"
+            (change)="level.set($any($event.target).value)"
+          >
+            <option value="">All levels</option>
+            @for (l of levels; track l) {
+              <option [value]="l">{{ l }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-center justify-content-md-end gap-3">
+          <div class="form-check form-switch mb-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="db-co-hide"
+              [checked]="hidePracticed()"
+              (change)="hidePracticed.set(!hidePracticed())"
+            />
+            <label class="form-check-label small" for="db-co-hide">Hide practiced</label>
+          </div>
+          <span class="small text-secondary text-nowrap">
+            {{ practicedTotal() }}/{{ questions().length }} done
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @for (q of filtered(); track q.id) {
+    @let pid = progressId(q);
+    @let done = progress.isPracticed(pid);
+    @let expanded = open().has(q.id);
+    <article class="card db-co-q mb-2" [class.db-q-done]="done">
+      <div class="card-header bg-white d-flex align-items-center gap-2">
+        <button
+          type="button"
+          class="db-co-toggle flex-grow-1"
+          [attr.aria-expanded]="expanded"
+          (click)="toggleIn(open, q.id)"
+        >
+          <i
+            class="bi text-secondary"
+            [class]="expanded ? 'bi-chevron-down' : 'bi-chevron-right'"
+          ></i>
+          <span class="fw-semibold">{{ q.title }}</span>
+          <span class="badge text-bg-light border">{{ q.company }}</span>
+          <span class="badge" [class]="'sd-level-' + q.level">{{ q.level }}</span>
+        </button>
+        <div class="form-check mb-0 flex-shrink-0">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            [id]="'db-co-' + q.id"
+            [checked]="done"
+            (change)="progress.toggle(pid)"
+          />
+          <label class="form-check-label small" [for]="'db-co-' + q.id">Practiced</label>
+        </div>
+      </div>
+
+      @if (expanded) {
+        <div class="card-body">
+          <div class="mb-2 d-flex flex-wrap gap-1">
+            @for (t of q.topics; track t) {
+              <span class="badge rounded-pill text-bg-light border fw-normal">{{ t }}</span>
+            }
+          </div>
+
+          <div class="st-prose mb-3" [innerHTML]="q.problemHtml | safeHtml"></div>
+
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <a
+              class="btn btn-sm btn-primary"
+              [href]="q.playgroundUrl"
+              target="_blank"
+              rel="noopener"
+            >
+              <i class="bi bi-play-circle me-1"></i>Open in playground
+            </a>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="copy(q.id + ':setup', q.setup)"
+            >
+              <i
+                class="bi me-1"
+                [class]="copiedId() === q.id + ':setup' ? 'bi-check2' : 'bi-clipboard'"
+              ></i>
+              {{ copiedId() === q.id + ':setup' ? 'Copied' : 'Copy setup SQL' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="toggleIn(setupShown, q.id)"
+            >
+              <i class="bi bi-table me-1"></i>{{ setupShown().has(q.id) ? 'Hide' : 'Show' }} tables
+              &amp; data
+            </button>
+          </div>
+          @if (setupShown().has(q.id)) {
+            <pre class="st-code mb-3">{{ q.setup.trim() }}</pre>
+          }
+
+          <h3 class="db-co-h">Expected output</h3>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered db-co-result mb-0">
+              <thead>
+                <tr>
+                  @for (c of q.expected.columns; track $index) {
+                    <th>{{ c }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of q.expected.rows; track $index) {
+                  <tr>
+                    @for (v of row; track $index) {
+                      <td [class.text-secondary]="v === null">{{ cell(v) }}</td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td [attr.colspan]="q.expected.columns.length" class="text-secondary">
+                      No rows
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (q.hintsHtml.length) {
+            @let shown = hintsShown()[q.id] ?? 0;
+            <h3 class="db-co-h">Hints</h3>
+            @for (h of q.hintsHtml.slice(0, shown); track $index) {
+              <div class="db-co-hint st-prose mb-2">
+                <span class="fw-semibold me-1">Hint {{ $index + 1 }}.</span>
+                <span [innerHTML]="h | safeHtml"></span>
+              </div>
+            }
+            @if (shown < q.hintsHtml.length) {
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-warning mb-3"
+                (click)="showNextHint(q.id)"
+              >
+                <i class="bi bi-lightbulb me-1"></i>Show hint {{ shown + 1 }} of
+                {{ q.hintsHtml.length }}
+              </button>
+            }
+          }
+
+          <div>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-success"
+              (click)="toggleIn(solutionShown, q.id)"
+            >
+              <i
+                class="bi me-1"
+                [class]="solutionShown().has(q.id) ? 'bi-eye-slash' : 'bi-eye'"
+              ></i>
+              {{ solutionShown().has(q.id) ? 'Hide' : 'Show' }} solution
+            </button>
+          </div>
+
+          @if (solutionShown().has(q.id)) {
+            <div class="db-co-solution mt-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <h3 class="db-co-h mb-0">Solution (SQLite)</h3>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-link"
+                  (click)="copy(q.id + ':sol', q.solution)"
+                >
+                  <i
+                    class="bi me-1"
+                    [class]="copiedId() === q.id + ':sol' ? 'bi-check2' : 'bi-clipboard'"
+                  ></i>
+                  {{ copiedId() === q.id + ':sol' ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
+              <pre class="st-code mb-3">{{ q.solution.trim() }}</pre>
+              <div class="st-prose mb-3" [innerHTML]="q.explanationHtml | safeHtml"></div>
+
+              @for (alt of q.alternatives; track $index) {
+                <h3 class="db-co-h">Alternative: {{ alt.title }}</h3>
+                <pre class="st-code mb-3">{{ alt.sql.trim() }}</pre>
+              }
+
+              @if (q.notesHtml) {
+                <div class="db-co-notes st-prose">
+                  <div class="fw-semibold small mb-1">
+                    <i class="bi bi-pencil-square me-1"></i>Changes from the original &amp;
+                    follow-ups
+                  </div>
+                  <div [innerHTML]="q.notesHtml | safeHtml"></div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </article>
+  } @empty {
+    <div class="text-center text-secondary py-5">
+      No questions match.
+      <button type="button" class="btn btn-link btn-sm" (click)="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+  }
+} @else {
+  <div class="text-secondary py-5 text-center">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    Loading…
+  </div>
+}

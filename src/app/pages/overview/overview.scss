@@ -1,0 +1,131 @@
+.ov-hero {
+  padding: 1.5rem 1.75rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, var(--bs-primary-bg-subtle) 0%, #f7f9fe 100%);
+  border: 1px solid var(--bs-primary-border-subtle);
+}
+
+.ov-hero-text {
+  max-width: 48rem;
+  color: var(--bs-secondary-color);
+
+  strong {
+    color: var(--bs-body-color);
+  }
+}
+
+// ---- section cards
+
+.ov-section {
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--bs-primary-border-subtle);
+    box-shadow: 0 2px 10px rgba(42, 49, 66, 0.06);
+  }
+}
+
+.ov-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.6rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary);
+  font-size: 1.2rem;
+}
+
+.ov-section-name {
+  color: var(--bs-body-color);
+
+  &:hover {
+    color: var(--bs-primary);
+  }
+}
+
+.ov-count {
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+
+.ov-count-value {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-inside {
+  border-top: 1px solid var(--bs-border-color);
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.25rem;
+    border-bottom: 1px solid #f0f2f6;
+    color: var(--bs-body-color);
+    font-size: 0.9rem;
+
+    &:hover {
+      color: var(--bs-primary);
+      background: #fafbfd;
+
+      .ov-chev {
+        transform: translateX(2px);
+      }
+    }
+  }
+
+  li:last-child a {
+    border-bottom: 0;
+  }
+}
+
+.ov-note {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+}
+
+.ov-chev {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  transition: transform 0.15s;
+}
+
+// ---- study path
+
+.ov-step {
+  display: flex;
+  gap: 0.9rem;
+  padding-bottom: 1rem;
+
+  &:not(:last-child) {
+    border-bottom: 1px dashed var(--bs-border-color);
+    margin-bottom: 1rem;
+  }
+}
+
+.ov-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--bs-primary);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ov-refs .list-group-item {
+  font-size: 0.9rem;
+}

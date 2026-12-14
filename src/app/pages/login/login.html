@@ -1,0 +1,87 @@
+<div class="login-page">
+  <div class="login-card card">
+    <div class="card-body p-4 p-sm-5">
+      <div class="text-center mb-4">
+        <div class="login-logo mb-3"><i class="bi bi-briefcase-fill"></i></div>
+        <h1 class="h4 mb-1">Welcome to DevTrack</h1>
+        <p class="text-body-secondary small mb-0">Your job-switch prep, all in one place.</p>
+      </div>
+
+      @if (reason() === 'members-only') {
+        <div class="alert alert-info small py-2" role="status">
+          <i class="bi bi-lock me-1"></i>That section is for signed-in members. Sign in to open it.
+        </div>
+      }
+
+      <form (ngSubmit)="signIn()" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label small fw-semibold">Username</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input
+              id="username"
+              name="username"
+              class="form-control"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              [ngModel]="username()"
+              (ngModelChange)="username.set($event); error.set(null)"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label small fw-semibold">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-key"></i></span>
+            <input
+              id="password"
+              name="password"
+              class="form-control"
+              autocomplete="current-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [ngModel]="password()"
+              (ngModelChange)="password.set($event); error.set(null)"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [attr.aria-pressed]="showPassword()"
+              (click)="showPassword.set(!showPassword())"
+            >
+              <i
+                class="bi"
+                [class.bi-eye]="!showPassword()"
+                [class.bi-eye-slash]="showPassword()"
+              ></i>
+            </button>
+          </div>
+        </div>
+
+        @if (error(); as message) {
+          <div class="alert alert-danger small py-2" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ message }}
+          </div>
+        }
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="busy()">
+          @if (busy()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          Sign in
+        </button>
+      </form>
+
+      <div class="login-divider my-4"><span>or</span></div>
+
+      <button type="button" class="btn btn-outline-secondary w-100" (click)="continueAsGuest()">
+        <i class="bi bi-person-walking me-2"></i>Continue as guest
+      </button>
+      <p class="text-body-secondary small text-center mt-2 mb-0">
+        Guests can use DSA and System Design. Some sections need sign-in.
+      </p>
+    </div>
+  </div>
+</div>

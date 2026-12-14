@@ -1,0 +1,14 @@
+.company-card {
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+.star-btn {
+  line-height: 1;
+}

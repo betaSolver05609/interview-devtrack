@@ -1,0 +1,99 @@
+<a class="small d-inline-block mb-3" routerLink="/lld/questions/all">
+  <i class="bi bi-arrow-left me-1"></i>All problems
+</a>
+
+@if (problem.error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-3">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>Could not load this problem.</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="problem.reload()">
+      Retry
+    </button>
+  </div>
+} @else if (problem.value(); as p) {
+  @let done = progress.isPracticed(progressId());
+  <header class="mb-3">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+      <div>
+        <h2 class="h4 mb-2">
+          <span class="text-secondary me-2">#{{ p.number }}</span
+          >{{ p.title }}
+        </h2>
+        <div class="d-flex flex-wrap gap-1">
+          <span
+            class="badge"
+            [class]="p.kind === 'design' ? 'text-bg-primary-subtle' : 'text-bg-light border'"
+          >
+            {{ p.kind === 'design' ? 'Design' : 'DSA-style' }}
+          </span>
+          @if (p.top) {
+            <span class="badge lld-badge-top"><i class="bi bi-fire me-1"></i>Top 2026</span>
+          }
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="btn btn-sm"
+          [class]="done ? 'btn-success' : 'btn-outline-success'"
+          (click)="progress.toggle(progressId())"
+        >
+          <i class="bi me-1" [class]="done ? 'bi-check2-circle' : 'bi-circle'"></i>
+          {{ done ? 'Practiced' : 'Mark as practiced' }}
+        </button>
+      </div>
+    </div>
+    <p class="small text-secondary mt-2 mb-0">
+      Try designing it yourself first (requirements, classes, key methods), then compare with the
+      tutorial below.
+    </p>
+  </header>
+
+  @if (p.solutions.length > 1) {
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      @for (s of p.solutions; track s.label) {
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link"
+            role="tab"
+            [class.active]="selected() === s"
+            [attr.aria-selected]="selected() === s"
+            (click)="select(s)"
+          >
+            <i
+              class="bi me-1"
+              [class]="s.language === 'Python' ? 'bi-filetype-py' : 'bi-filetype-java'"
+            ></i>
+            {{ s.label }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (selected(); as s) {
+    <article class="card">
+      <div class="card-body st-prose lld-tutorial" [innerHTML]="s.html | safeHtml"></div>
+    </article>
+  }
+
+  <nav class="d-flex justify-content-between gap-2 mt-3" aria-label="Problem navigation">
+    @if (neighbours().prev; as prev) {
+      <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/lld/questions/all', prev.id]">
+        <i class="bi bi-chevron-left me-1"></i>#{{ prev.number }} {{ prev.title }}
+      </a>
+    } @else {
+      <span></span>
+    }
+    @if (neighbours().next; as next) {
+      <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/lld/questions/all', next.id]">
+        #{{ next.number }} {{ next.title }}<i class="bi bi-chevron-right ms-1"></i>
+      </a>
+    }
+  </nav>
+} @else {
+  <div class="text-secondary py-5 text-center">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    Loading…
+  </div>
+}

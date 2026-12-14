@@ -1,0 +1,537 @@
+{
+  "tracks": [
+    {
+      "id": "html",
+      "title": "HTML",
+      "icon": "bi-filetype-html",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "html-refresher",
+          "sections": 10,
+          "questions": 0
+        },
+        {
+          "kind": "practice",
+          "label": "Practice",
+          "icon": "bi-pencil-square",
+          "doc": "html-practice",
+          "sections": 14,
+          "questions": 23
+        }
+      ]
+    },
+    {
+      "id": "css",
+      "title": "CSS",
+      "icon": "bi-filetype-css",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "css-refresher",
+          "sections": 11,
+          "questions": 0
+        },
+        {
+          "kind": "practice",
+          "label": "Practice",
+          "icon": "bi-pencil-square",
+          "doc": "css-practice",
+          "sections": 14,
+          "questions": 24
+        }
+      ]
+    },
+    {
+      "id": "javascript",
+      "title": "JavaScript",
+      "icon": "bi-filetype-js",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "javascript-refresher",
+          "sections": 12,
+          "questions": 0
+        },
+        {
+          "kind": "practice",
+          "label": "Practice",
+          "icon": "bi-pencil-square",
+          "doc": "javascript-practice",
+          "sections": 14,
+          "questions": 30
+        },
+        {
+          "kind": "output",
+          "label": "Output questions",
+          "icon": "bi-terminal",
+          "doc": "javascript-output",
+          "sections": 11,
+          "questions": 80
+        }
+      ]
+    },
+    {
+      "id": "typescript",
+      "title": "TypeScript",
+      "icon": "bi-filetype-tsx",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "typescript-refresher",
+          "sections": 12,
+          "questions": 0
+        },
+        {
+          "kind": "practice",
+          "label": "Practice",
+          "icon": "bi-pencil-square",
+          "doc": "typescript-practice",
+          "sections": 14,
+          "questions": 28
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "title": "React",
+      "icon": "bi-lightning-charge",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "react-refresher",
+          "sections": 9,
+          "questions": 0
+        },
+        {
+          "kind": "deep-dives",
+          "label": "Deep dives",
+          "icon": "bi-book",
+          "doc": "react-deep-dives",
+          "sections": 39,
+          "questions": 0
+        },
+        {
+          "kind": "practice",
+          "label": "Practice",
+          "icon": "bi-pencil-square",
+          "doc": "react-practice",
+          "sections": 15,
+          "questions": 29
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "react-bank",
+          "sections": 12,
+          "questions": 75
+        }
+      ]
+    },
+    {
+      "id": "nextjs",
+      "title": "Next.js",
+      "icon": "bi-n-square",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "nextjs-refresher",
+          "sections": 22,
+          "questions": 0
+        },
+        {
+          "kind": "practice",
+          "label": "Practice",
+          "icon": "bi-pencil-square",
+          "doc": "nextjs-practice",
+          "sections": 14,
+          "questions": 34
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "nextjs-bank",
+          "sections": 6,
+          "questions": 35
+        }
+      ]
+    },
+    {
+      "id": "angular",
+      "title": "Angular",
+      "icon": "bi-triangle",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "angular-refresher",
+          "sections": 12,
+          "questions": 0
+        },
+        {
+          "kind": "practice",
+          "label": "Practice",
+          "icon": "bi-pencil-square",
+          "doc": "angular-practice",
+          "sections": 14,
+          "questions": 34
+        }
+      ]
+    }
+  ],
+  "advanced": [
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "icon": "bi-diagram-3",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-architecture-refresher",
+          "sections": 25,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-architecture-bank",
+          "sections": 6,
+          "questions": 31
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "Performance",
+      "icon": "bi-speedometer2",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-performance-refresher",
+          "sections": 25,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-performance-bank",
+          "sections": 5,
+          "questions": 31
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "icon": "bi-shield-lock",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-security-refresher",
+          "sections": 21,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-security-bank",
+          "sections": 5,
+          "questions": 27
+        }
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "icon": "bi-universal-access",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-accessibility-refresher",
+          "sections": 23,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-accessibility-bank",
+          "sections": 5,
+          "questions": 27
+        }
+      ]
+    },
+    {
+      "id": "networking",
+      "title": "Networking",
+      "icon": "bi-hdd-network",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-networking-refresher",
+          "sections": 25,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-networking-bank",
+          "sections": 5,
+          "questions": 26
+        }
+      ]
+    },
+    {
+      "id": "state-management",
+      "title": "State management",
+      "icon": "bi-layers",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-state-management-refresher",
+          "sections": 22,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-state-management-bank",
+          "sections": 5,
+          "questions": 27
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing",
+      "icon": "bi-check2-square",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-testing-refresher",
+          "sections": 24,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-testing-bank",
+          "sections": 5,
+          "questions": 28
+        }
+      ]
+    },
+    {
+      "id": "system-design",
+      "title": "Frontend system design",
+      "icon": "bi-diagram-2",
+      "docs": [
+        {
+          "kind": "overview",
+          "label": "Overview",
+          "icon": "bi-list-ul",
+          "doc": "adv-system-design-overview",
+          "sections": 11,
+          "questions": 0
+        },
+        {
+          "kind": "problems",
+          "label": "Worked problems",
+          "icon": "bi-tools",
+          "doc": "adv-system-design-problems",
+          "sections": 7,
+          "questions": 7
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-system-design-bank",
+          "sections": 19,
+          "questions": 353
+        }
+      ]
+    },
+    {
+      "id": "machine-coding",
+      "title": "Machine coding",
+      "icon": "bi-code-slash",
+      "docs": [
+        {
+          "kind": "overview",
+          "label": "Overview",
+          "icon": "bi-list-ul",
+          "doc": "adv-machine-coding-overview",
+          "sections": 10,
+          "questions": 0
+        },
+        {
+          "kind": "problems",
+          "label": "Worked problems",
+          "icon": "bi-tools",
+          "doc": "adv-machine-coding-problems",
+          "sections": 7,
+          "questions": 7
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-machine-coding-bank",
+          "sections": 28,
+          "questions": 1232
+        }
+      ]
+    },
+    {
+      "id": "interview-patterns",
+      "title": "Interview patterns",
+      "icon": "bi-chat-square-dots",
+      "docs": [
+        {
+          "kind": "overview",
+          "label": "Overview",
+          "icon": "bi-list-ul",
+          "doc": "adv-interview-patterns-overview",
+          "sections": 5,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-interview-patterns-bank",
+          "sections": 5,
+          "questions": 24
+        }
+      ]
+    },
+    {
+      "id": "design-patterns",
+      "title": "Design patterns",
+      "icon": "bi-puzzle",
+      "docs": [
+        {
+          "kind": "overview",
+          "label": "Overview",
+          "icon": "bi-list-ul",
+          "doc": "adv-design-patterns-overview",
+          "sections": 1,
+          "questions": 0
+        },
+        {
+          "kind": "problems",
+          "label": "Worked problems",
+          "icon": "bi-tools",
+          "doc": "adv-design-patterns-problems",
+          "sections": 1,
+          "questions": 1
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-design-patterns-bank",
+          "sections": 5,
+          "questions": 26
+        }
+      ]
+    },
+    {
+      "id": "build-your-own",
+      "title": "Build your own",
+      "icon": "bi-tools",
+      "docs": [
+        {
+          "kind": "overview",
+          "label": "Overview",
+          "icon": "bi-list-ul",
+          "doc": "adv-build-your-own-overview",
+          "sections": 3,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-build-your-own-bank",
+          "sections": 5,
+          "questions": 30
+        }
+      ]
+    },
+    {
+      "id": "company-guides",
+      "title": "Company guides",
+      "icon": "bi-buildings",
+      "docs": [
+        {
+          "kind": "guides",
+          "label": "Guides",
+          "icon": "bi-journal-text",
+          "doc": "adv-company-guides-guides",
+          "sections": 16,
+          "questions": 0
+        }
+      ]
+    },
+    {
+      "id": "dsa",
+      "title": "DSA for frontend",
+      "icon": "bi-graph-up",
+      "docs": [
+        {
+          "kind": "refresher",
+          "label": "Refresher",
+          "icon": "bi-journal-text",
+          "doc": "adv-dsa-refresher",
+          "sections": 13,
+          "questions": 0
+        },
+        {
+          "kind": "bank",
+          "label": "Question bank",
+          "icon": "bi-question-circle",
+          "doc": "adv-dsa-bank",
+          "sections": 20,
+          "questions": 938
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+@if (index.error()) {
+  <div class="alert alert-danger d-flex align-items-center gap-3">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>Could not load the LLD problems.</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="index.reload()">
+      Retry
+    </button>
+  </div>
+} @else if (index.value()) {
+  <p class="text-secondary small mb-3">
+    {{ all().length }} LLD and DSA-style design problems, each with a Python and/or Java tutorial.
+  </p>
+
+  <div class="card mb-3">
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-4">
+          <input
+            class="form-control form-control-sm"
+            type="search"
+            aria-label="Search problems"
+            placeholder="Search title, summary or number"
+            [value]="f.search()"
+            (input)="f.search.set($any($event.target).value)"
+          />
+        </div>
+        <div class="col-md-4">
+          <div class="btn-group btn-group-sm w-100" role="group" aria-label="Problem type">
+            <button
+              type="button"
+              class="btn"
+              [class]="f.kind() === '' ? 'btn-primary' : 'btn-outline-primary'"
+              (click)="f.kind.set('')"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [class]="f.kind() === 'design' ? 'btn-primary' : 'btn-outline-primary'"
+              (click)="f.kind.set('design')"
+            >
+              Design ({{ counts().design }})
+            </button>
+            <button
+              type="button"
+              class="btn"
+              [class]="f.kind() === 'dsa' ? 'btn-primary' : 'btn-outline-primary'"
+              (click)="f.kind.set('dsa')"
+            >
+              DSA-style ({{ counts().dsa }})
+            </button>
+          </div>
+        </div>
+        <div class="col-md-4 d-flex flex-wrap align-items-center justify-content-md-end gap-3">
+          <div class="form-check form-switch mb-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="lld-top-only"
+              [checked]="f.topOnly()"
+              (change)="f.topOnly.set(!f.topOnly())"
+            />
+            <label class="form-check-label small" for="lld-top-only"
+              >Top 2026 ({{ counts().top }})</label
+            >
+          </div>
+          <div class="form-check form-switch mb-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="lld-hide-practiced"
+              [checked]="f.hidePracticed()"
+              (change)="f.hidePracticed.set(!f.hidePracticed())"
+            />
+            <label class="form-check-label small" for="lld-hide-practiced">Hide practiced</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between small text-secondary mb-2">
+    <span>Showing {{ filtered().length }} of {{ all().length }}</span>
+    <span><i class="bi bi-check2-circle text-success me-1"></i>{{ practiced() }} practiced</span>
+  </div>
+
+  <div class="list-group">
+    @for (p of filtered(); track p.id) {
+      @let done = progress.isPracticed(progressId(p.id));
+      <div class="list-group-item lld-row" [class.lld-row-done]="done">
+        <div class="d-flex gap-3 align-items-start">
+          <span class="lld-num">{{ p.number }}</span>
+          <div class="flex-grow-1 lld-min-w-0">
+            <a class="fw-semibold lld-title" [routerLink]="p.id">{{ p.title }}</a>
+            <div class="d-flex flex-wrap gap-1 my-1">
+              <span
+                class="badge"
+                [class]="
+                  p.kind === 'design'
+                    ? 'text-bg-primary-subtle lld-badge-design'
+                    : 'text-bg-light border'
+                "
+              >
+                {{ p.kind === 'design' ? 'Design' : 'DSA-style' }}
+              </span>
+              @if (p.top) {
+                <span class="badge lld-badge-top"><i class="bi bi-fire me-1"></i>Top 2026</span>
+              }
+              @for (l of p.languages; track l) {
+                <span class="badge text-bg-light border fw-normal">{{ l }}</span>
+              }
+            </div>
+            @if (p.summary) {
+              <div class="small text-secondary lld-summary">{{ p.summary }}</div>
+            }
+          </div>
+          <div class="form-check mb-0 flex-shrink-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              [id]="'lld-p-' + p.id"
+              [checked]="done"
+              (change)="progress.toggle(progressId(p.id))"
+            />
+            <label class="form-check-label small" [for]="'lld-p-' + p.id">Practiced</label>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <div class="list-group-item text-center text-secondary py-5">
+        No problems match.
+        <button type="button" class="btn btn-link btn-sm" (click)="f.reset()">Clear filters</button>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="text-secondary py-5 text-center">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    Loading…
+  </div>
+}

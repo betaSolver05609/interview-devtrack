@@ -1,0 +1,88 @@
+.st-toolbar-progress {
+  min-width: 12rem;
+
+  .progress {
+    height: 0.4rem;
+  }
+}
+
+.st-section {
+  scroll-margin-top: 1rem;
+  margin-bottom: 1.5rem;
+  max-width: 62rem;
+}
+
+.st-part-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--bs-primary);
+  border-bottom: 2px solid var(--bs-primary-border-subtle);
+  padding-bottom: 0.35rem;
+  margin: 2rem 0 1rem;
+}
+
+.st-section-title {
+  margin: 1.5rem 0 0.75rem;
+}
+
+.st-q {
+  margin-bottom: 0.75rem;
+  transition: border-color 0.15s;
+
+  &.st-q-done {
+    border-color: var(--bs-success-border-subtle);
+    background: #fbfefc;
+  }
+}
+
+.st-q-label {
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  min-width: 2.25rem;
+  margin-top: 0.1rem;
+}
+
+.st-q-text {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+
+  code {
+    color: #8a3f8f;
+    background: #f5f0f8;
+    padding: 0.05rem 0.3rem;
+    border-radius: 0.25rem;
+    font-size: 0.85em;
+  }
+}
+
+.st-q-prompt {
+  margin-top: 0.75rem;
+}
+
+.st-stars {
+  color: var(--bs-warning);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+}
+
+.st-answer {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--bs-success-bg-subtle);
+  border-left: 3px solid var(--bs-success);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.st-answer-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--bs-success-text-emphasis);
+  margin-bottom: 0.25rem;
+}
+
+.st-min-w-0 {
+  min-width: 0;
+}

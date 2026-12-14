@@ -1,0 +1,113 @@
+<section class="ov-hero mb-4">
+  <h1 class="h3 mb-2">{{ greeting }}{{ name() ? ', ' + name() : '' }}</h1>
+  <p class="mb-0 ov-hero-text">
+    @if (totals.value()) {
+      DevTrack is your interview prep library:
+      <strong>{{ grandTotal() | number }} questions and problems</strong> across DSA, System Design,
+      Databases, Low Level Design and Frontend, with answers, walkthroughs and refreshers.
+    } @else {
+      DevTrack is your interview prep library for DSA, System Design, Databases, Low Level Design
+      and Frontend.
+    }
+  </p>
+</section>
+
+@if (totals.error()) {
+  <div class="alert alert-warning d-flex align-items-center gap-3">
+    <span><i class="bi bi-exclamation-triangle me-2"></i>Could not load the library totals.</span>
+    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="totals.reload()">
+      Retry
+    </button>
+  </div>
+}
+
+<section class="row g-3 mb-4" aria-label="Sections">
+  @for (s of sections(); track s.name) {
+    <div class="col-md-6">
+      <article class="card ov-section h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex align-items-start gap-3 mb-2">
+            <span class="ov-icon"><i class="bi" [class]="s.icon"></i></span>
+            <div class="flex-grow-1">
+              <h2 class="h5 mb-0">
+                <a class="ov-section-name" [routerLink]="s.link">{{ s.name }}</a>
+              </h2>
+              <div class="ov-count">
+                <span class="ov-count-value">{{ s.count | number }}</span> {{ s.unit }}
+              </div>
+            </div>
+          </div>
+          <p class="text-secondary small mb-3">{{ s.blurb }}</p>
+          <ul class="list-unstyled ov-inside mt-auto mb-0">
+            @for (i of s.inside; track i.path) {
+              <li>
+                <a [routerLink]="i.path">
+                  <span>{{ i.label }}</span>
+                  @if (i.note) {
+                    <span class="ov-note">{{ i.note }}</span>
+                  }
+                  <i class="bi bi-chevron-right ov-chev"></i>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </article>
+    </div>
+  } @empty {
+    @if (!totals.error()) {
+      <div class="col-12 text-secondary py-4 text-center">
+        <div class="spinner-border spinner-border-sm me-2"></div>
+        Loading…
+      </div>
+    }
+  }
+</section>
+
+<div class="row g-3">
+  <section class="col-lg-8" aria-labelledby="ov-path-title">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-3" id="ov-path-title">A suggested way to prepare</h2>
+        <ol class="ov-steps list-unstyled mb-0">
+          @for (step of steps; track step.title; let i = $index) {
+            <li class="ov-step">
+              <span class="ov-step-num">{{ i + 1 }}</span>
+              <div>
+                <div class="fw-semibold">{{ step.title }}</div>
+                <p class="small text-secondary mb-2">{{ step.text }}</p>
+                <div class="d-flex flex-wrap gap-2">
+                  @for (l of step.links; track l.path + l.label) {
+                    <a class="btn btn-sm btn-light border" [routerLink]="l.path">{{ l.label }}</a>
+                  }
+                </div>
+              </div>
+            </li>
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <aside class="col-lg-4" aria-labelledby="ov-refs-title">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h6 mb-3" id="ov-refs-title">Quick references</h2>
+        <div class="list-group list-group-flush ov-refs">
+          @for (r of quickRefs; track r.path + r.label) {
+            <a class="list-group-item list-group-item-action px-0" [routerLink]="r.path">
+              <i class="bi me-2 text-primary" [class]="r.icon"></i>{{ r.label }}
+            </a>
+          }
+        </div>
+        <p class="small text-secondary mt-3 mb-0">
+          <i class="bi bi-terminal me-1"></i>
+          Run SQL in the browser at
+          <a href="https://codewithsql.com/playground" target="_blank" rel="noopener"
+            >codewithsql.com/playground</a
+          >.
+        </p>
+      </div>
+    </div>
+  </aside>
+</div>

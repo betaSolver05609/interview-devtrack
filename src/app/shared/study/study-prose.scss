@@ -1,0 +1,256 @@
+// Shared, unencapsulated styles for HTML rendered from study notes (Database, LLD).
+// Everything is `st-` prefixed so it can't leak into other sections.
+
+.st-prose {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p,
+  ul,
+  ol,
+  table,
+  pre,
+  blockquote {
+    margin-bottom: 0.75rem;
+  }
+
+  code {
+    color: #8a3f8f;
+    background: #f5f0f8;
+    padding: 0.05rem 0.3rem;
+    border-radius: 0.25rem;
+    font-size: 0.85em;
+  }
+
+  pre {
+    background: #f3f5fa;
+    color: var(--bs-body-color);
+    border: 1px solid var(--bs-border-color);
+    padding: 0.75rem;
+    border-radius: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    overflow-x: auto;
+    overflow-wrap: normal;
+
+    code {
+      color: inherit;
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+  }
+
+  table {
+    font-size: 0.85rem;
+    border-collapse: collapse;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--bs-border-color);
+    padding: 0.35rem 0.6rem;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--bs-light);
+  }
+
+  blockquote {
+    border-left: 3px solid var(--bs-info);
+    background: var(--bs-info-bg-subtle);
+    padding: 0.5rem 0.85rem;
+    border-radius: 0 0.4rem 0.4rem 0;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  h3,
+  h4,
+  h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 1rem;
+  }
+
+  hr {
+    opacity: 0.15;
+  }
+}
+
+.st-code {
+  background: #f3f5fa;
+  border: 1px solid var(--bs-border-color);
+  padding: 0.75rem;
+  border-radius: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre;
+}
+
+// ---- code blocks (highlighted at build time by scripts/lib/highlight.mjs)
+// Light, IDE-like palette (GitHub light); line numbers come from CSS, so they're never copied.
+
+.st-prose .st-codeblock {
+  margin-bottom: 0.9rem;
+  border: 1px solid #d8dee4;
+  border-radius: 0.5rem;
+  background: #fbfcfd;
+  overflow: hidden;
+
+  pre {
+    margin: 0;
+    padding: 0.6rem 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+    tab-size: 4;
+  }
+
+  code {
+    display: block;
+    min-width: max-content;
+    padding: 0;
+    background: none;
+    color: #1f2328;
+    font-family:
+      ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, 'SF Mono', Menlo, monospace;
+    counter-reset: st-line;
+  }
+}
+
+.st-codebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem 0.25rem 0.85rem;
+  background: #f3f5f8;
+  border-bottom: 1px solid #d8dee4;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.st-copy {
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--bs-primary);
+
+  &:hover {
+    background: #fff;
+    border-color: #d8dee4;
+  }
+}
+
+.st-line {
+  display: block;
+  padding-right: 1rem;
+
+  &::before {
+    counter-increment: st-line;
+    content: counter(st-line);
+    display: inline-block;
+    width: 2.6rem;
+    padding-right: 0.9rem;
+    margin-right: 0.9rem;
+    text-align: right;
+    color: #9aa4b2;
+    border-right: 1px solid #e6eaef;
+    user-select: none;
+  }
+
+  &:hover {
+    background: #f1f4f8;
+  }
+}
+
+// highlight.js tokens
+.hljs-comment,
+.hljs-quote {
+  color: #6e7781;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-template-tag,
+.hljs-type,
+.hljs-meta .hljs-keyword {
+  color: #cf222e;
+}
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+  color: #8250df;
+}
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-built_in {
+  color: #953800;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string {
+  color: #0a3069;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable.language_ {
+  color: #0550ae;
+}
+.hljs-meta,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: #116329;
+}
+.hljs-params,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-property,
+.hljs-operator,
+.hljs-punctuation {
+  color: #1f2328;
+}
+.hljs-addition {
+  color: #116329;
+  background: #dafbe1;
+}
+.hljs-deletion {
+  color: #82071e;
+  background: #ffebe9;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 600;
+}

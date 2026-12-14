@@ -1,0 +1,44 @@
+{
+  "name": "devtrack",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "data:dsa": "node scripts/build-dsa-data.mjs && node scripts/build-overview-data.mjs",
+    "data:sd": "node scripts/build-system-design-data.mjs && node scripts/build-sd-topics-data.mjs && node scripts/build-overview-data.mjs",
+    "data:sd:check": "node scripts/build-system-design-data.mjs --check",
+    "data:db": "node scripts/build-database-data.mjs && node scripts/build-overview-data.mjs",
+    "data:lld": "node scripts/build-lld-data.mjs && node scripts/build-overview-data.mjs",
+    "data:overview": "node scripts/build-overview-data.mjs",
+    "data:frontend": "node scripts/build-frontend-data.mjs && node scripts/build-overview-data.mjs",
+    "data:sections": "node scripts/build-sections-data.mjs"
+  },
+  "private": true,
+  "packageManager": "pnpm@10.12.4",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.0",
+    "highlight.js": "^11.12.0",
+    "jsdom": "^31.0.0",
+    "marked": "^18.4.1",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}
